@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ograf.ebu.io/v1/specification/json-schemas/graphics/schema.json",
+  "id": "io.github.thommitechnik2.rundschautalk.bauchbinde",
+  "version": "1.0",
+  "name": "Rundschau Talk – Bauchbinde",
+  "description": "Bauchbinde unten links: Rundschau-Kreis, Zeile 1 (Name) weiss auf Blau in Versalien, Zeile 2 (Funktion) grau auf Weiss, optional. Die Boxen passen sich der Textbreite an. playAction blendet ein, ein weiterer playAction oder stopAction blendet aus. updateAction tauscht den Text auch auf Sendung.",
+  "author": {
+    "name": "Rundschau Talk"
+  },
+  "main": "graphic.mjs",
+  "supportsRealTime": true,
+  "supportsNonRealTime": false,
+  "stepCount": 1,
+  "renderRequirements": [
+    {
+      "resolution": { "width": { "ideal": 1920 }, "height": { "ideal": 1080 } },
+      "frameRate": { "ideal": 50 }
+    }
+  ],
+  "actionDurations": [
+    { "type": "playAction", "duration": -1 },
+    { "type": "stopAction", "duration": 240 },
+    { "type": "updateAction", "duration": 340 }
+  ],
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "zeile1": {
+        "type": "string",
+        "title": "Zeile 1 (Name)",
+        "description": "Wird in Versalien gesetzt. Leer: die Bauchbinde bleibt aus.",
+        "gddType": "single-line",
+        "order": 1,
+        "default": "Mattea Meyer"
+      },
+      "zeile2": {
+        "type": "string",
+        "title": "Zeile 2 (Funktion)",
+        "description": "Leer: nur Zeile 1, auf der Unterkante der Bauchbinde.",
+        "gddType": "single-line",
+        "order": 2,
+        "default": "Co-Parteipräsidentin SP"
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "hinweis": "Liste für den unteren Bildteil. Der Grafik-Server liest die Datei alle 2 Sekunden neu ein, Änderungen greifen also auch während der Sendung. typ = gast (Name + Funktion), moderation (zwei Namen nebeneinander) oder abspann (Lauftext mit Schlusskarte). zeile1/zeile2 sind das, was im Controller und auf dem Stream Deck steht; beim Abspann kommen die Felder der Grafik aus daten. Fehlt beim Abspann das Datum, setzt der Server das heutige ein.",
+  "gaeste": [
+    { "typ": "moderation", "zeile1": "Franziska Ramser", "zeile2": "Gion-Duri Vincenz", "kategorie": "Moderation" },
+    { "typ": "gast", "zeile1": "Mattea Meyer", "zeile2": "Co-Parteipräsidentin SP", "kategorie": "Gast" },
+    { "typ": "gast", "zeile1": "Susanne Vincenz-Stauffacher", "zeile2": "Co-Präsidentin FDP", "kategorie": "Gast" },
+    { "typ": "gast", "zeile1": "Bundeshaus Bern", "zeile2": "", "kategorie": "Ort" },
+    {
+      "typ": "abspann",
+      "zeile1": "Abspann",
+      "zeile2": "Rahel Sahli · Christine Rauschmeier",
+      "kategorie": "Abspann",
+      "daten": {
+        "redaktion": "Rahel Sahli",
+        "regie": "Christine Rauschmeier",
+        "herstellung": "Studio Bundeshaus",
+        "jahr": "2026",
+        "url": "srf.ch/rundschautalk",
+        "datum": ""
+      }
+    }
+  ]
+}

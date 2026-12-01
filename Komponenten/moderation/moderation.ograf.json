@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ograf.ebu.io/v1/specification/json-schemas/graphics/schema.json",
+  "id": "io.github.thommitechnik2.rundschautalk.moderation",
+  "version": "1.0",
+  "name": "Rundschau Talk – Bauchbinde Moderation",
+  "description": "Ein blauer Balken mit beiden Moderationsnamen nebeneinander, Versalien, fester Abstand dazwischen. playAction blendet ein, ein weiterer playAction oder stopAction blendet aus. updateAction tauscht die Namen auch auf Sendung.",
+  "author": {
+    "name": "Rundschau Talk"
+  },
+  "main": "graphic.mjs",
+  "supportsRealTime": true,
+  "supportsNonRealTime": false,
+  "stepCount": 1,
+  "renderRequirements": [
+    {
+      "resolution": { "width": { "ideal": 1920 }, "height": { "ideal": 1080 } },
+      "frameRate": { "ideal": 50 }
+    }
+  ],
+  "actionDurations": [
+    { "type": "playAction", "duration": -1 },
+    { "type": "stopAction", "duration": 240 },
+    { "type": "updateAction", "duration": 340 }
+  ],
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "moderation1": {
+        "type": "string",
+        "title": "Moderation 1",
+        "description": "Erster Name, wird in Versalien gesetzt.",
+        "gddType": "single-line",
+        "order": 1,
+        "default": "Franziska Ramser"
+      },
+      "moderation2": {
+        "type": "string",
+        "title": "Moderation 2",
+        "description": "Zweiter Name. Leer: nur der erste Name steht im Balken.",
+        "gddType": "single-line",
+        "order": 2,
+        "default": "Gion-Duri Vincenz"
+      }
+    }
+  }
+}

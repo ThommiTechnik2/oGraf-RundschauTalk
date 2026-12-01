@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ograf.ebu.io/v1/specification/json-schemas/graphics/schema.json",
+  "id": "io.github.thommitechnik2.rundschautalk.abspann",
+  "version": "1.0",
+  "name": "Rundschau Talk – Abspann",
+  "description": "Weisser Balken mit Lauftext: Redaktion, Regie und Herstellung laufen einmal von rechts nach links durch, danach schiebt sich die Schlusskarte mit Adresse und Datum herein und bleibt stehen. Ausgeblendet wird erst mit stopAction.",
+  "author": {
+    "name": "Rundschau Talk"
+  },
+  "main": "graphic.mjs",
+  "supportsRealTime": true,
+  "supportsNonRealTime": false,
+  "stepCount": 1,
+  "renderRequirements": [
+    {
+      "resolution": { "width": { "ideal": 1920 }, "height": { "ideal": 1080 } },
+      "frameRate": { "ideal": 50 }
+    }
+  ],
+  "actionDurations": [
+    { "type": "playAction", "duration": -1 },
+    { "type": "stopAction", "duration": 240 },
+    { "type": "updateAction", "duration": 240 }
+  ],
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "redaktion": {
+        "type": "string",
+        "title": "Redaktion",
+        "gddType": "single-line",
+        "order": 1,
+        "default": ""
+      },
+      "regie": {
+        "type": "string",
+        "title": "Regie",
+        "gddType": "single-line",
+        "order": 2,
+        "default": ""
+      },
+      "herstellung": {
+        "type": "string",
+        "title": "Herstellung",
+        "gddType": "single-line",
+        "order": 3,
+        "default": "Studio Bundeshaus"
+      },
+      "jahr": {
+        "type": "string",
+        "title": "Jahr",
+        "description": "Steht fett vor dem SRF-Signet. Leer: Jahreszahl und Signet entfallen.",
+        "gddType": "single-line",
+        "order": 4,
+        "default": ""
+      },
+      "url": {
+        "type": "string",
+        "title": "Adresse (Schlusskarte)",
+        "gddType": "single-line",
+        "order": 5,
+        "default": "srf.ch/rundschautalk"
+      },
+      "datum": {
+        "type": "string",
+        "title": "Datum (Schlusskarte)",
+        "description": "Zweite Zeile der Schlusskarte, z. B. «23. September 2026». Leer: nur die Adresse.",
+        "gddType": "single-line",
+        "order": 6,
+        "default": ""
+      }
+    }
+  }
+}
