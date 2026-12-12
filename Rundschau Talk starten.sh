@@ -72,7 +72,8 @@ if [ "$CASPARCG" != "aus" ]; then
 fi
 
 for p in $PORT $([ -n "$CASPAR_BIN" ] && echo $CASPAR_PORT); do
-  port_belegt $p && abbruch "Port $p ist belegt (anzeigen mit: ss -ltnp | grep $p)"
+  if command -v ss >/dev/null; then zeigen="ss -ltnp | grep $p"; else zeigen="lsof -nP -iTCP:$p -sTCP:LISTEN"; fi
+  port_belegt $p && abbruch "Port $p ist belegt – läuft der Server noch? Erst «Rundschau Talk stoppen» ausführen. (anzeigen mit: $zeigen)"
 done
 
 # ---- Starten und am Leben halten --------------------------------------------
