@@ -134,7 +134,7 @@
 
 <script type="module">
 // Vorschau: je Typ die passende Grafik, erst geladen wenn sie zum ersten Mal gebraucht wird
-const TYPEN = { gast: 'bauchbinde', moderation: 'moderation', abspann: 'abspann' }
+const TYPEN = { angebot: 'angebot', gast: 'bauchbinde', moderation: 'moderation', abspann: 'abspann' }
 const vorschauen = new Map()
 async function vorschauFuer (typ) {
   const ordner = TYPEN[typ] || TYPEN.gast
@@ -273,7 +273,7 @@ const frei = ein => befehl('frei', { zeile1: document.getElementById('f1').value
 document.getElementById('f-waehlen').onclick = () => frei(false)
 document.getElementById('f-ein').onclick = () => frei(true)
 
-// Gäste in der Liste speichern und bearbeiten (Moderation und Abspann sind fest)
+// Gäste in der Liste speichern und bearbeiten (Angebot, Moderation und Abspann sind fest)
 let bearbeitet = null
 const feld1 = document.getElementById('f1'), feld2 = document.getElementById('f2')
 function bearbeitenStart (g) {
@@ -332,6 +332,7 @@ async function musterSetzen (a) {
 
 // Dieselbe Zuordnung wie im Grafik-Server: jede Grafik hat eigene Feldnamen
 function vorschauDaten (a) {
+  if (a.typ === 'angebot') return {}
   if (a.typ === 'moderation') return { moderation1: a.zeile1, moderation2: a.zeile2 }
   if (a.typ === 'abspann') return a.daten || {}
   return { zeile1: a.zeile1, zeile2: a.zeile2 }

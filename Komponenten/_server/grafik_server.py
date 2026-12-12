@@ -50,9 +50,10 @@ SSE_PING = 3            # s zwischen Lebenszeichen an die Renderer-Seite. Erst d
                         # CasparCG der nächste Befehl bis zum Ping.
 SLOTS = 24          # Stream Deck XL: Reihen 1–3 = 24 Einträge je Seite, Reihe 4 die Befehle
 
-# Welcher Listeneintrag welche Grafik lädt. Alle drei teilen sich denselben Platz unten links,
-# darum auch denselben Layer – es ist immer nur eine davon auf Sendung.
+# Welcher Listeneintrag welche Grafik lädt. Alle teilen sich denselben Layer – es ist immer nur
+# eine davon auf Sendung. Das Angebot sitzt unten rechts, die anderen drei unten links.
 GRAFIKEN = {
+    "angebot": "io.github.thommitechnik2.rundschautalk.angebot",
     "gast": "io.github.thommitechnik2.rundschautalk.bauchbinde",
     "moderation": "io.github.thommitechnik2.rundschautalk.moderation",
     "abspann": "io.github.thommitechnik2.rundschautalk.abspann",
@@ -425,7 +426,7 @@ class BauchbindenController:
         return self.zustand()
 
     # ---------- Gäste im Controller bearbeiten ----------
-    # Nur Einträge vom Typ «gast». Moderation und Abspann bleiben fest in der Datei.
+    # Nur Einträge vom Typ «gast». Angebot, Moderation und Abspann bleiben fest in der Datei.
     def _datei_aendern(self, aenderung):
         """Liest die Datei, wendet die Änderung auf die Rohliste an und schreibt sie sicher zurück."""
         with self.lock:
@@ -453,7 +454,7 @@ class BauchbindenController:
         for r in eintraege:
             if r.get("id") == eid:
                 if (r.get("typ") or "gast") != "gast":
-                    raise ServerFehler(409, "Moderation und Abspann sind fest und werden in der Datei geändert")
+                    raise ServerFehler(409, "Angebot, Moderation und Abspann sind fest und werden in der Datei geändert")
                 return r
         raise ServerFehler(404, "Eintrag nicht gefunden – Liste wurde inzwischen geändert?")
 
@@ -500,7 +501,7 @@ class BauchbindenController:
             r = self._gast_finden(eintraege, eid)
             i = eintraege.index(r)
             j = i + delta
-            # nur zwischen Gästen tauschen, Moderation und Abspann bleiben an ihrem Platz
+            # nur zwischen Gästen tauschen, Angebot, Moderation und Abspann bleiben an ihrem Platz
             if 0 <= j < len(eintraege) and (eintraege[j].get("typ") or "gast") == "gast":
                 eintraege[i], eintraege[j] = eintraege[j], eintraege[i]
         return self._datei_aendern(verschieben)
@@ -512,6 +513,8 @@ class BauchbindenController:
     def _daten(self, e):
         """Die Felder, die die jeweilige Grafik erwartet."""
         typ = e.get("typ") or "gast"
+        if typ == "angebot":
+            return {}                       # fester Text, keine Felder
         if typ == "moderation":
             return {"moderation1": e["zeile1"], "moderation2": e.get("zeile2") or ""}
         if typ == "abspann":

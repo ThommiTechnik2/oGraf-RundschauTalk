@@ -11,7 +11,7 @@
 
   Starten:
     python3 Komponenten/_server/grafik_server.py
-    http://localhost:8796/vorschau            (oder ?grafik=moderation / ?grafik=abspann)
+    http://localhost:8796/vorschau            (oder ?grafik=moderation / ?grafik=abspann / ?grafik=angebot)
 -->
 <style>
   :root { --bg: #15181c; --panel: #1f2328; --taste: #2b3037; --taste-hover: #353b43;
@@ -54,6 +54,7 @@
   <a href="?grafik=bauchbinde" data-g="bauchbinde">Bauchbinde</a>
   <a href="?grafik=moderation" data-g="moderation">Moderation</a>
   <a href="?grafik=abspann" data-g="abspann">Abspann</a>
+  <a href="?grafik=angebot" data-g="angebot">Angebot</a>
   <span class="meldung" id="status">lädt …</span>
 </header>
 <main>
@@ -97,7 +98,7 @@
 </main>
 
 <script type="module">
-const ORDNER = ['bauchbinde', 'moderation', 'abspann']
+const ORDNER = ['bauchbinde', 'moderation', 'abspann', 'angebot']
 const gewaehlt = ORDNER.includes(new URLSearchParams(location.search).get('grafik'))
   ? new URLSearchParams(location.search).get('grafik') : 'bauchbinde'
 document.querySelectorAll('header a').forEach(a => a.classList.toggle('aktiv', a.dataset.g === gewaehlt))

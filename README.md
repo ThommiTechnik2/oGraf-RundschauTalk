@@ -27,23 +27,25 @@ zum Bauen und Prüfen im Browser.
 | Seite | Adresse |
 |---|---|
 | Controller (Web-App) | <http://localhost:8796/> |
-| Vorschau einer Grafik allein | <http://localhost:8796/vorschau> (`?grafik=moderation`, `?grafik=abspann`) |
+| Vorschau einer Grafik allein | <http://localhost:8796/vorschau> (`?grafik=moderation`, `?grafik=abspann`, `?grafik=angebot`) |
 | Renderer-Seite | <http://localhost:8796/renderer> |
 | oGraf-Server-API | <http://localhost:8796/ograf/v1/> |
 
 Port 8796, weil 3000 durch die oGraf-Ausgabe belegt ist und 8795 zum Wahlen-Projekt gehört.
 Für Stream Deck von einem anderen Rechner startet das Skript den Server mit `--host 0.0.0.0`.
 
-## Die drei Grafiken
+## Die Grafiken
 
-Alle drei sitzen unten links an derselben Stelle und teilen sich denselben Layer – es ist immer nur
-eine davon auf Sendung. Das Logo steht in allen dreien an genau derselben Stelle.
+Bauchbinde, Moderation und Abspann sitzen unten links an derselben Stelle, das Logo steht in allen
+dreien an genau derselben Stelle. Dazu kommt unten rechts das Angebot. Alle vier teilen sich
+denselben Layer – es ist immer nur eine davon auf Sendung.
 
 | Grafik | Felder | Aufbau |
 |---|---|---|
 | `bauchbinde` | `zeile1`, `zeile2` | Name weiss auf Blau, darunter die Funktion grau auf Weiss |
 | `moderation` | `moderation1`, `moderation2` | ein blauer Balken mit beiden Namen, fester Abstand dazwischen |
 | `abspann` | `redaktion`, `regie`, `herstellung`, `jahr`, `url`, `datum` | weisser Balken mit Lauftext, danach die stehende Schlusskarte |
+| `angebot` | keine | «Ein Angebot der» hell im Bild, dahinter das rote SRG-SSR-Signet, unten rechts. Aus dem ecoTalk übernommen |
 
 `bauchbinde` und `moderation`: `playAction` ein, nochmals `playAction` oder `stopAction` aus,
 `updateAction` tauscht den Text auch auf Sendung.
