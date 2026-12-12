@@ -60,6 +60,14 @@
   .eintrag .nr { color: var(--leise); font-variant-numeric: tabular-nums; }
   .eintrag .z2 { color: var(--leise); font-size: 13px; }
   .eintrag .kat { color: var(--leise); font-size: 12px; }
+  .eintrag .werkzeug { display: flex; gap: 4px; align-items: center; }
+  .eintrag .werkzeug button { background: var(--taste); color: var(--text); border: 0; border-radius: 4px;
+                              padding: 2px 7px; font: inherit; font-size: 12px; cursor: pointer; }
+  .eintrag .werkzeug button:hover { background: var(--taste-hover); }
+  .eintrag .werkzeug button.weg:hover { background: var(--onair); }
+  .eintrag.bearbeitet { outline: 2px dashed var(--warn); outline-offset: -2px; }
+  button.klein.speichern { background: #2a5a8a; }
+  #f-bearbeiten-info { color: #f6c26b; font-size: 13px; }
   .bb { position: relative; width: 100%; aspect-ratio: 16/9; background: #c5a98c; border-radius: 8px; overflow: hidden; }
   .bb > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .bb iframe { width: 1920px; height: 1080px; inset: auto; left: 0; top: 0; transform-origin: 0 0; }
@@ -104,14 +112,22 @@
       <div class="meldung" id="meldung"></div>
     </section>
     <section>
-      <h2>Freitext</h2>
+      <h2>Gast eingeben</h2>
       <div class="zeile"><input type="text" id="f1" placeholder="Zeile 1 (Name)"></div>
       <div class="zeile"><input type="text" id="f2" placeholder="Zeile 2 (Funktion, optional)"></div>
       <div class="zeile">
         <button class="klein" id="f-waehlen">Auswählen</button>
         <button class="klein ein" id="f-ein">Direkt EIN</button>
-        <span class="hilfe" style="margin:0">Für Spontanes, das nicht in der Liste steht.</span>
+        <button class="klein speichern" id="f-neu">In Liste speichern</button>
       </div>
+      <div class="zeile" id="f-bearbeiten" hidden>
+        <span id="f-bearbeiten-info"></span>
+        <button class="klein speichern" id="f-aendern">Änderung speichern</button>
+        <button class="klein" id="f-abbrechen">Abbrechen</button>
+      </div>
+      <div class="hilfe" style="margin-top:4px">«Auswählen» und «Direkt EIN» spielen nur aus, ohne zu speichern.
+        «In Liste speichern» legt einen neuen Gast vor dem Abspann an. Mit ✎ in der Liste wird ein Gast hier
+        hineingeladen: ändern und «Änderung speichern», oder mit anderem Zusatz als neuen Eintrag speichern.</div>
     </section>
   </div>
 </main>
@@ -164,9 +180,10 @@ async function befehl (cmd, body) {
     const r = await fetch(`/controller/api/${cmd}`, { method: 'POST',
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
     const d = await r.json()
-    if (!r.ok) { meldung(d.title || 'Fehler'); await laden(); return }
+    if (!r.ok) { await laden(); meldung(d.title || 'Fehler'); return false }
     zeigen(d)
-  } catch (e) { meldung(String(e)) }
+    return true
+  } catch (e) { meldung(String(e)); return false }
 }
 function meldung (t) { document.getElementById('meldung').textContent = t || '' }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
@@ -218,17 +235,30 @@ function zeigen (d) {
   const liste = document.getElementById('liste')
   const html = d.liste.map((e, i) => `<div class="eintrag ${e.id === onairId ? 'onair' : (!d.frei && d.index === i ? 'gewaehlt' : '')}" data-i="${i}">
       <span class="nr">${i + 1}</span><span><div>${esc(e.zeile1)}</div><div class="z2">${esc(e.zeile2)}</div></span>
-      <span class="kat">${esc(e.kategorie)}</span></div>`).join('')
+      <span class="werkzeug">${e.typ === 'gast'
+        ? `<button data-w="bearbeiten" title="In die Eingabe laden">✎</button><button data-w="hoch" title="nach oben">▲</button><button data-w="runter" title="nach unten">▼</button><button data-w="loeschen" class="weg" title="Löschen">✕</button>`
+        : `<span class="kat">${esc(e.kategorie)}</span>`}</span></div>`).join('')
   if (liste.dataset.html !== html) { liste.innerHTML = html; liste.dataset.html = html }
+  // bearbeiteter Eintrag: markieren, oder Bearbeiten beenden, wenn es ihn nicht mehr gibt
+  if (bearbeitet && !d.liste.some(e => e.id === bearbeitet)) bearbeitenEnde()
+  liste.querySelectorAll('.eintrag').forEach(el =>
+    el.classList.toggle('bearbeitet', d.liste[el.dataset.i]?.id === bearbeitet))
   // Vorschau
   musterSetzen(d.auswahl)
   meldung(d.meldung)
 }
 
 document.getElementById('liste').addEventListener('click', e => {
-  const el = e.target.closest('.eintrag'); if (el) befehl(`waehle/${el.dataset.i}`)
+  const el = e.target.closest('.eintrag'); if (!el) return
+  const w = e.target.closest('button[data-w]')
+  if (!w) { befehl(`waehle/${el.dataset.i}`); return }
+  const g = z.liste[el.dataset.i]
+  if (w.dataset.w === 'bearbeiten') bearbeitenStart(g)
+  else if (w.dataset.w === 'loeschen') { if (confirm(`«${g.zeile1}» aus der Liste löschen?`)) befehl('gast/loeschen', { id: g.id }) }
+  else befehl(`gast/${w.dataset.w}`, { id: g.id })
 })
 document.getElementById('liste').addEventListener('dblclick', e => {
+  if (e.target.closest('button[data-w]')) return
   const el = e.target.closest('.eintrag'); if (el) befehl(`waehle/${el.dataset.i}?ein=1`)
 })
 document.getElementById('kategorie').onchange = e => befehl('kategorie', { kategorie: e.target.value })
@@ -242,6 +272,30 @@ const frei = ein => befehl('frei', { zeile1: document.getElementById('f1').value
   zeile2: document.getElementById('f2').value, ein: ein ? '1' : '0' })
 document.getElementById('f-waehlen').onclick = () => frei(false)
 document.getElementById('f-ein').onclick = () => frei(true)
+
+// Gäste in der Liste speichern und bearbeiten (Moderation und Abspann sind fest)
+let bearbeitet = null
+const feld1 = document.getElementById('f1'), feld2 = document.getElementById('f2')
+function bearbeitenStart (g) {
+  bearbeitet = g.id
+  feld1.value = g.zeile1; feld2.value = g.zeile2
+  document.getElementById('f-bearbeiten-info').textContent = `Bearbeite «${g.zeile1}»`
+  document.getElementById('f-bearbeiten').hidden = false
+  liste.dataset.html = ''; if (z) zeigen(z)
+  feld2.focus()
+}
+function bearbeitenEnde () {
+  bearbeitet = null
+  document.getElementById('f-bearbeiten').hidden = true
+}
+const liste = document.getElementById('liste')
+document.getElementById('f-neu').onclick = async () => {
+  if (await befehl('gast/neu', { zeile1: feld1.value, zeile2: feld2.value })) { feld1.value = ''; feld2.value = ''; bearbeitenEnde() }
+}
+document.getElementById('f-aendern').onclick = async () => {
+  if (await befehl('gast/aendern', { id: bearbeitet, zeile1: feld1.value, zeile2: feld2.value })) { feld1.value = ''; feld2.value = ''; bearbeitenEnde() }
+}
+document.getElementById('f-abbrechen').onclick = () => { feld1.value = ''; feld2.value = ''; bearbeitenEnde() }
 
 async function laden () {
   try { zeigen(await (await fetch('/controller/api/zustand')).json()) }

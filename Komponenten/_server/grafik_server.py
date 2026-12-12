@@ -424,6 +424,87 @@ class BauchbindenController:
                          "typ": "gast", "daten": {}, "kategorie": "Freitext"}
         return self.zustand()
 
+    # ---------- Gäste im Controller bearbeiten ----------
+    # Nur Einträge vom Typ «gast». Moderation und Abspann bleiben fest in der Datei.
+    def _datei_aendern(self, aenderung):
+        """Liest die Datei, wendet die Änderung auf die Rohliste an und schreibt sie sicher zurück."""
+        with self.lock:
+            try:
+                with open(ARGS.gaeste, encoding="utf-8") as f:
+                    roh = json.load(f)
+            except (OSError, ValueError) as e:
+                raise ServerFehler(409, f"Gästeliste unlesbar, nichts gespeichert: {e}") from None
+            if not isinstance(roh, dict):
+                roh = {"gaeste": roh}
+            eintraege = roh.setdefault("gaeste", [])
+            # Feste IDs vergeben, damit sich Auswahl und ON AIR nicht verschieben, wenn etwas dazukommt
+            for i, r in enumerate(eintraege):
+                r.setdefault("id", f"g{i}")
+            aenderung(eintraege)
+            tmp = ARGS.gaeste + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(roh, f, ensure_ascii=False, indent=2)
+                f.write("\n")
+            os.replace(tmp, ARGS.gaeste)      # atomar: der Zeitgeber liest nie eine halbe Datei
+            return self.liste_laden(erzwingen=True)
+
+    @staticmethod
+    def _gast_finden(eintraege, eid):
+        for r in eintraege:
+            if r.get("id") == eid:
+                if (r.get("typ") or "gast") != "gast":
+                    raise ServerFehler(409, "Moderation und Abspann sind fest und werden in der Datei geändert")
+                return r
+        raise ServerFehler(404, "Eintrag nicht gefunden – Liste wurde inzwischen geändert?")
+
+    def gast_neu(self, zeile1, zeile2=""):
+        zeile1, zeile2 = (zeile1 or "").strip(), (zeile2 or "").strip()
+        if not zeile1:
+            raise ServerFehler(400, "Zeile 1 fehlt")
+        neu = {"id": "e" + uuid.uuid4().hex[:8], "typ": "gast",
+               "zeile1": zeile1, "zeile2": zeile2, "kategorie": "Gast"}
+
+        def einfuegen(eintraege):
+            # vor dem Abspann einreihen, damit der am Ende der Liste bleibt
+            pos = next((i for i, r in enumerate(eintraege) if r.get("typ") == "abspann"), len(eintraege))
+            eintraege.insert(pos, neu)
+        self._datei_aendern(einfuegen)
+        with self.lock:
+            ids = [e["id"] for e in self.liste]
+            if neu["id"] in ids:                       # den neuen Gast gleich auswählen
+                self.index, self.frei = ids.index(neu["id"]), None
+                self.seite = self.index // SLOTS
+            return self.zustand()
+
+    def gast_aendern(self, eid, zeile1, zeile2=""):
+        zeile1, zeile2 = (zeile1 or "").strip(), (zeile2 or "").strip()
+        if not zeile1:
+            raise ServerFehler(400, "Zeile 1 fehlt")
+
+        def aendern(eintraege):
+            r = self._gast_finden(eintraege, eid)
+            r["zeile1"], r["zeile2"] = zeile1, zeile2
+        return self._datei_aendern(aendern)
+
+    def gast_loeschen(self, eid):
+        with self.lock:
+            if self.auf_sendung and self.eintrag_auf_sendung and self.eintrag_auf_sendung.get("id") == eid:
+                raise ServerFehler(409, "Ist auf Sendung – erst ausblenden")
+
+        def loeschen(eintraege):
+            eintraege.remove(self._gast_finden(eintraege, eid))
+        return self._datei_aendern(loeschen)
+
+    def gast_verschieben(self, eid, delta):
+        def verschieben(eintraege):
+            r = self._gast_finden(eintraege, eid)
+            i = eintraege.index(r)
+            j = i + delta
+            # nur zwischen Gästen tauschen, Moderation und Abspann bleiben an ihrem Platz
+            if 0 <= j < len(eintraege) and (eintraege[j].get("typ") or "gast") == "gast":
+                eintraege[i], eintraege[j] = eintraege[j], eintraege[i]
+        return self._datei_aendern(verschieben)
+
     # ---------- Sendung ----------
     def _grafik(self, e):
         return GRAFIKEN[e.get("typ") or "gast"]
@@ -823,6 +904,14 @@ class Handler(BaseHTTPRequestHandler):
             z = c.freitext(query.get("zeile1"), query.get("zeile2"))
             if query.get("ein") == "1":
                 z = c.ein()
+        elif b == "gast" and arg == "neu":
+            z = c.gast_neu(query.get("zeile1"), query.get("zeile2"))
+        elif b == "gast" and arg == "aendern":
+            z = c.gast_aendern(query.get("id"), query.get("zeile1"), query.get("zeile2"))
+        elif b == "gast" and arg == "loeschen":
+            z = c.gast_loeschen(query.get("id"))
+        elif b == "gast" and arg in ("hoch", "runter"):
+            z = c.gast_verschieben(query.get("id"), -1 if arg == "hoch" else 1)
         elif b == "auto" and arg == "zyklus":
             stufen = [0, 5, 8, 12]
             z = c.auto_aus_setzen(stufen[(stufen.index(c.auto_aus) + 1) % len(stufen)] if c.auto_aus in stufen else 0)

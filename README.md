@@ -68,6 +68,10 @@ was im Controller und auf dem Stream Deck steht.
                "herstellung": "Studio Bundeshaus", "jahr": "2026", "datum": "" } } ] }
 ```
 
+**Gäste im Controller bearbeiten:** Im Feld „Gast eingeben“ legt „In Liste speichern“ einen neuen Gast
+vor dem Abspann an. In der Liste haben Gäste ✎ (in die Eingabe laden), ▲ ▼ und ✕. Der Server schreibt
+die Änderungen direkt in die JSON. Moderation und Abspann sind dort nicht änderbar, die stehen fest in der Datei.
+
 Beim Abspann stehen die Felder der Grafik unter `daten`. Ist `datum` leer, setzt der Server das
 heutige Datum ein. `kategorie` wird im Controller zum Filter, für Spontanes gibt es das Freitextfeld.
 
