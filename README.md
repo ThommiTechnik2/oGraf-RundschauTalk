@@ -158,3 +158,33 @@ wurden 1.97 px/ms (Gäste) und 2.08 px/ms (Moderation), eingesetzt ist der Mitte
 - Das Ausblenden des Abspanns war in der Referenz nicht zu sehen (der SRF-Abbinder legt sich darüber);
   eingesetzt sind die 240 ms der Bauchbinden.
 - Für Companion liegt eine Anleitung bereit, aber noch keine fertige `.companionconfig`.
+
+## 📄 Nutzung & Lizenz / Usage & License
+
+**Deutsch:**
+
+Alle Rechte vorbehalten (All Rights Reserved).
+
+Du bist herzlich eingeladen, Dir den Code anzusehen, Dich inspirieren zu lassen oder mir Feedback zu geben! Falls Du das Projekt oder Teile davon für eigene Zwecke nutzen, kopieren oder weiterentwickeln möchtest, schreib mir bitte vorher kurz – ich gebe den Code nach Absprache gerne frei.
+
+**English:**
+
+All Rights Reserved.
+
+You are very welcome to look through the code, draw inspiration from it, or share your thoughts! However, if you would like to use, copy, or build upon this project (or parts of it) for your own purposes, please reach out and ask me first – I am happy to share it upon request.
+
+## 🤝 Feedback & Beiträge / Feedback & Contributions
+
+**Deutsch:**
+
+Ich freue mich sehr über konstruktive Kritik, Verbesserungsvorschläge oder Hinweise auf Fehler:
+
+- **Bugs & Ideen:** Erstelle gerne einfach ein [Issue](https://github.com/ThommiTechnik2/oGraf-RundschauTalk/issues) direkt hier auf GitHub.
+- **Nutzungsanfragen:** Erstelle bitte ebenfalls ein [Issue](https://github.com/ThommiTechnik2/oGraf-RundschauTalk/issues).
+
+**English:**
+
+I greatly appreciate constructive criticism, suggestions for improvement, or bug reports:
+
+- **Bugs & Ideas:** Feel free to open an [Issue](https://github.com/ThommiTechnik2/oGraf-RundschauTalk/issues) directly here on GitHub.
+- **Usage Requests:** Please open an [Issue](https://github.com/ThommiTechnik2/oGraf-RundschauTalk/issues) as well.
